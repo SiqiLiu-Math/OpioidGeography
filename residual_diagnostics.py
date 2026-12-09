@@ -75,8 +75,13 @@ out['jurisdictions_lag1_above_2_over_sqrt_T'] = int(np.sum(np.array(per) > 2 / n
 train[['state', 'year', 'deaths_all_overdose', 'status_synthetic', 'deaths_synthetic', 'mu', 'rel', 'q', 'qmed', 'pear']].to_csv(OUT / 'residuals_M1_training.csv', index=False)
 
 import matplotlib; matplotlib.use('Agg'); import matplotlib.pyplot as plt
-plt.rcParams.update({'font.size': 10, 'axes.labelsize': 11, 'xtick.labelsize': 10, 'ytick.labelsize': 10, 'legend.fontsize': 10})
-fig, ax = plt.subplots(2, 2, figsize=(7.2, 6.2))
+plt.rcParams.update({'font.family': 'sans-serif', 'font.sans-serif': ['Arial', 'Liberation Sans', 'DejaVu Sans'],
+    'pdf.fonttype': 42, 'font.size': 11, 'axes.labelsize': 12, 'xtick.labelsize': 11, 'ytick.labelsize': 11, 'legend.fontsize': 10.5,
+    'axes.linewidth': 1.0, 'xtick.direction': 'in', 'ytick.direction': 'in', 'xtick.top': True, 'ytick.right': True,
+    'xtick.minor.visible': True, 'ytick.minor.visible': True, 'xtick.major.size': 5, 'ytick.major.size': 5,
+    'xtick.minor.size': 2.5, 'ytick.minor.size': 2.5, 'xtick.major.width': 1.0, 'ytick.major.width': 1.0,
+    'xtick.minor.width': 0.8, 'ytick.minor.width': 0.8})
+fig, ax = plt.subplots(2, 2, figsize=(7.2, 6.4))
 qs = np.sort(q); th = norm.ppf((np.arange(1, len(qs) + 1) - 0.5) / len(qs))
 ax[0, 0].plot(th, qs, '.', ms=3, color='#2c6fbb'); ax[0, 0].plot([-4, 4], [-4, 4], 'k--', lw=1)
 ax[0, 0].set(xlabel='Standard normal quantile', ylabel='Quantile residual', xlim=(-4, 4), ylim=(-4, 4))
@@ -91,9 +96,9 @@ yy = train.groupby('year').qmed.agg(['mean', 'std', 'count'])
 ax[1, 0].errorbar(yy.index, yy['mean'], yerr=2 * yy['std'] / np.sqrt(yy['count']), fmt='o-', color='#2c6fbb', ms=4, lw=1.2, capsize=2)
 ax[1, 0].axhline(0, color='k', lw=0.8); ax[1, 0].set(xlabel='Year', ylabel='Mean quantile residual', xticks=[2000, 2005, 2010, 2015, 2020])
 ax[1, 1].hist(per, bins=np.arange(-0.4, 1.01, 0.1), color='#7f8c8d', edgecolor='white')
-for r, ls in ((0.3, ':'), (0.6, '--')): ax[1, 1].axvline(r, color='#c0392b', ls=ls, lw=1.3, label=f'$\\rho={r}$ scenario')
-ax[1, 1].set(xlabel='Lag one autocorrelation of residuals', ylabel='Jurisdictions'); ax[1, 1].legend(frameon=False, loc='upper left')
+for r, ls in ((0.3, ':'), (0.6, '--')): ax[1, 1].axvline(r, color='#c0392b', ls=ls, lw=1.3, label=f'\u03c1 = {r} scenario')
+ax[1, 1].set(xlabel='Lag one autocorrelation of residuals', ylabel='Jurisdictions', ylim=(0, 14)); ax[1, 1].legend(frameon=False, loc='upper left')
 for a_, lab in zip(ax.ravel(), ['(a)', '(b)', '(c)', '(d)']):
-    a_.text(-0.2, 1.04, lab, transform=a_.transAxes, fontsize=12, va='bottom')
+    a_.text(-0.22, 1.03, lab, transform=a_.transAxes, fontsize=14, va='bottom')
 fig.tight_layout(); fig.savefig(OUT / 'S7_residual_diagnostics.pdf')
 print(json.dumps(out, indent=1))
